@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evaluación Power Query</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f8f9fa;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: #ffffff;
+      padding: 30px 40px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .header img {
+      height: 60px;
+      margin-right: 12px;
+    }
+    .header h1 {
+      font-size: 28px;
+      color: #333;
+      margin: 0;
+    }
+    .intro {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #555;
+    }
+    label[for="student-name"] {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 6px;
+      color: #333;
+    }
+    #student-name {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    fieldset {
+      border: 1px solid #e0e0e0;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      background: #fafafa;
+    }
+    fieldset legend {
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 15px;
+      color: #333;
+    }
+    .options label {
+      display: block;
+      margin-bottom: 6px;
+      cursor: pointer;
+      color: #444;
+    }
+    .options input[type="radio"] {
+      margin-right: 8px;
+    }
+    button[type="submit"] {
+      display: block;
+      background-color: #0078d4;
+      color: #ffffff;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 20px auto 0;
+    }
+    button[type="submit"]:hover {
+      background-color: #005fa1;
+    }
+    #result {
+      margin-top: 25px;
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+      color: #006400;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="data:image/png;base64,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" alt="Logo Power BI">
+      <h1>Evaluación Power Query</h1>
+    </div>
+    <p class="intro">Por favor ingresa tu nombre y responde las preguntas. Al finalizar, se mostrará tu puntaje.</p>
+    <label for="student-name">Nombre del estudiante:</label>
+    <input type="text" id="student-name" placeholder="Tu nombre" required>
+    <form id="quiz-form">
+      <div id="questions-container"></div>
+      <button type="submit">Enviar respuestas</button>
+    </form>
+    <div id="result"></div>
+  </div>
+  <script>
+    const preguntas = [{"texto": "¿Qué es el Business Intelligence (BI)?", "opciones": ["Conjunto de estrategias y herramientas para convertir datos en información visual y apoyar la toma de decisiones.", "Sistema operativo para almacenar datos.", "Lenguaje de programación para análisis de datos.", "Una red social corporativa."], "correcta": 0}, {"texto": "¿En qué década surgieron los sistemas de soporte a decisiones que dieron origen al concepto de BI?", "opciones": ["1950", "1960", "1980", "2000"], "correcta": 1}, {"texto": "¿Cuál es una de las razones por las que el BI es importante?", "opciones": ["Permite tomar decisiones basadas en datos reales y detectar tendencias y oportunidades.", "Elimina por completo la necesidad de intuición en los negocios.", "Sustituye todas las formas de comunicación empresarial.", "Solo sirve para empresas tecnológicas."], "correcta": 0}, {"texto": "¿Cuáles son las etapas principales de un proceso de Business Intelligence?", "opciones": ["Recolección, limpieza, visualización, modelado.", "Recolección de datos, transformación de datos, modelado, visualización.", "Recolección, transformación y limpieza, modelado de datos, visualización.", "Transformación, limpieza, almacenamiento, diseño de logos."], "correcta": 2}, {"texto": "¿Cuál es la diferencia entre datos, información y conocimiento?", "opciones": ["No hay diferencia, son sinónimos.", "Los datos son hechos sin procesar; la información es interpretación y contexto; el conocimiento son decisiones basadas en información.", "La información es más detallada que el conocimiento.", "El conocimiento se obtiene de cualquier dato sin análisis."], "correcta": 1}, {"texto": "¿Cuál de las siguientes no es una herramienta de BI común mencionada en la sesión?", "opciones": ["Power BI", "Tableau", "SAP BusinessObjects", "Microsoft Word"], "correcta": 3}, {"texto": "¿Qué describe el proceso ETL?", "opciones": ["Ejecución de transacciones en línea.", "Extracción, Transformación y Carga de datos desde distintas fuentes.", "Evaluación de tendencias de liderazgo.", "Eliminación de todas las tablas en una base de datos."], "correcta": 1}, {"texto": "En el enfoque ELT, ¿cuándo se transforman los datos?", "opciones": ["Antes de cargarlos en el destino.", "Después de cargarlos en el destino.", "Nunca se transforman.", "Solo se limpian manualmente."], "correcta": 1}, {"texto": "¿Cuál es un problema de no aplicar ETL?", "opciones": ["Se reducen los duplicados.", "Los cálculos son más precisos.", "Se pueden presentar datos duplicados, campos vacíos y fechas mal formateadas.", "Es más rápido actualizar reportes."], "correcta": 2}, {"texto": "¿Cuál de las siguientes es una herramienta popular para ETL según la sesión?", "opciones": ["Power Query", "Adobe Photoshop", "Microsoft Word", "Slack"], "correcta": 0}, {"texto": "¿Qué es el storytelling con datos?", "opciones": ["Técnica para ocultar datos de la audiencia.", "Arte de comunicar información mediante visualizaciones con narrativa.", "Método para almacenar datos en una base de datos.", "Proceso de enviar correos automáticos."], "correcta": 1}, {"texto": "¿Por qué no basta con mostrar un gráfico por sí solo?", "opciones": ["Porque siempre es aburrido.", "Porque no impacta emocionalmente y puede ser difícil de interpretar sin contexto.", "Porque los gráficos son ilegales.", "Porque no se ven en las presentaciones."], "correcta": 1}, {"texto": "¿Dónde se usa el storytelling con datos?", "opciones": ["Solo en redes sociales.", "En informes para gerentes, campañas, presentaciones e informes de investigación.", "Solo en informes académicos.", "Solo en programar macros."], "correcta": 1}, {"texto": "¿Cuál de los siguientes es un elemento clave de una historia con datos?", "opciones": ["Personaje, problema, evidencia, solución y llamado a la acción.", "Solo el problema y la solución.", "Un gráfico aislado.", "Una lista de números."], "correcta": 0}, {"texto": "¿Cuál es un principio del Storytelling en BI?", "opciones": ["No usar contexto narrativo.", "Usar un mensaje claro y flujo lógico.", "Utilizar la mayor cantidad posible de gráficos sin orden.", "Explicar todos los datos sin seleccionar."], "correcta": 1}, {"texto": "¿Qué es Power BI según la sesión?", "opciones": ["Una suite de herramientas de análisis empresarial de Microsoft.", "Un lenguaje de programación.", "Un navegador web.", "Un dispositivo móvil."], "correcta": 0}, {"texto": "¿Cuál de estos componentes NO forma parte del ecosistema de Power BI?", "opciones": ["Power BI Desktop", "Power BI Service", "Power BI Mobile", "Adobe Photoshop"], "correcta": 3}, {"texto": "¿Cuál de las siguientes NO es una ventaja del uso de Power BI?", "opciones": ["Generación de reportes interactivos.", "Integración con múltiples fuentes de datos.", "Compartir visualizaciones en la nube.", "Desconexión total de los datos de origen."], "correcta": 3}, {"texto": "¿Qué se debe hacer para instalar Power BI Desktop?", "opciones": ["Descargar la herramienta desde el sitio de Microsoft o Microsoft Store.", "Escribir código en Python.", "Comprar un DVD en una tienda física.", "Configurar un servidor web propio."], "correcta": 0}, {"texto": "¿Qué se puede hacer al abrir Power BI Desktop?", "opciones": ["Crear visualizaciones, importar datos y aplicar transformaciones con Power Query.", "Crear diseños en 3D.", "Navegar en internet.", "Ejecutar videojuegos."], "correcta": 0}, {"texto": "¿Qué se encuentra en la cinta de opciones Inicio de Power BI Desktop?", "opciones": ["Obtener datos y Transformar datos.", "Ajustes de color de la pantalla.", "Configuración de red Wi-Fi.", "Herramientas para programación en Java."], "correcta": 0}, {"texto": "¿Qué permite el Panel de Visualizaciones en Power BI?", "opciones": ["Seleccionar el tipo de gráfico o tabla y arrastrar campos para construir visualizaciones.", "Ajustar la temperatura de color del monitor.", "Enviar correos electrónicos.", "Modificar la contraseña del usuario."], "correcta": 0}, {"texto": "¿Qué se muestra en el Panel de Datos o Campos?", "opciones": ["Listado de todas las tablas y columnas disponibles en el modelo.", "Configuraciones de red.", "Historial de navegación.", "Contraseñas almacenadas."], "correcta": 0}, {"texto": "¿Qué es el editor de Power Query en Power BI Desktop?", "opciones": ["Herramienta para programar macros en Excel.", "Entorno para limpiar, transformar y combinar datos antes de visualizarlos.", "Navegador web integrado.", "Editor de texto para escribir informes."], "correcta": 1}, {"texto": "¿Cuál de los siguientes no es un tipo de fuente de datos que se puede conectar a Power BI (según lo que se planea mostrar en la sesión)?", "opciones": ["Archivos CSV.", "Bases de datos.", "Archivos Excel en la nube.", "Archivos PDF escaneados de libros."], "correcta": 3}, {"texto": "¿Cuál es el objetivo de la sesión 1?", "opciones": ["Presentar storytelling con datos y Power BI Desktop.", "Aprender qué es Business Intelligence, identificar el proceso ETL y conocer herramientas de BI.", "Diseñar paneles avanzados.", "Crear modelos de datos complejos."], "correcta": 1}, {"texto": "En la sesión 2, ¿qué tema principal se abordó?", "opciones": ["Principios básicos de Power Query.", "Storytelling con datos y ecosistema de Power BI.", "Instalación de Windows.", "Programación en DAX."], "correcta": 1}, {"texto": "¿Qué permite la opción 'Transformar datos' en la cinta Inicio de Power BI?", "opciones": ["Acceder al editor de Power Query para limpiar y transformar datos.", "Cambiar el idioma de Power BI.", "Ocultar los filtros de la vista.", "Exportar a PDF."], "correcta": 0}, {"texto": "¿Cuál de los siguientes NO es una parte del proceso ETL según lo visto?", "opciones": ["Extraer datos.", "Transformar datos.", "Cargar datos.", "Encriptar datos."], "correcta": 3}, {"texto": "¿Cuál es uno de los pasos para instalar Power BI Desktop según la sesión 3?", "opciones": ["Abrir la barra de tareas y hacer click en el ícono de Power BI.", "Configurar un servidor Linux.", "Contactar a soporte técnico.", "Insertar un CD."], "correcta": 0}];
+    const containerElem = document.getElementById('questions-container');
+    preguntas.forEach((pregunta, index) => {
+      const fieldset = document.createElement('fieldset');
+      fieldset.className = 'question';
+      const legend = document.createElement('legend');
+      legend.textContent = `${index + 1}. ${pregunta.texto}`;
+      fieldset.appendChild(legend);
+      const optionsDiv = document.createElement('div');
+      optionsDiv.className = 'options';
+      pregunta.opciones.forEach((opcion, idx) => {
+        const id = `q${index}_o${idx}`;
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = `pregunta${index}`;
+        input.value = idx;
+        input.id = id;
+        label.setAttribute('for', id);
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(' ' + opcion));
+        optionsDiv.appendChild(label);
+      });
+      fieldset.appendChild(optionsDiv);
+      containerElem.appendChild(fieldset);
+    });
+
+    document.getElementById('quiz-form').addEventListener('submit', function(event) {
+      event.preventDefault();
+      const nombre = document.getElementById('student-name').value.trim();
+      if (!nombre) {
+        alert('Por favor, ingresa tu nombre.');
+        return;
+      }
+      let correctas = 0;
+      preguntas.forEach((pregunta, index) => {
+        const seleccionada = document.querySelector(`input[name=pregunta${index}]:checked`);
+        if (seleccionada && parseInt(seleccionada.value) === pregunta.correcta) {
+          correctas++;
+        }
+      });
+      const total = preguntas.length;
+      const porcentaje = ((correctas / total) * 100).toFixed(1);
+      const resultDiv = document.getElementById('result');
+      resultDiv.textContent = `${nombre}, obtuviste ${correctas} de ${total} preguntas correctas (${porcentaje}%).`;
+    });
+  </script>
+</body>
+</html>
